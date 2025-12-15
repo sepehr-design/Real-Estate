@@ -23,6 +23,7 @@ export default function EntityLoader() {
         handledFetch("property/management/", requestOptions,(res)=>{
             console.log(res);
             setMelks(res.properties);
+            // setMelks(...melks,res.image)
         })
 
             .finally(() => setLoading(false));
@@ -30,11 +31,11 @@ export default function EntityLoader() {
 
     if (loading)  return <Loading />;
     return (
-            <div className="flex flex-col justify-center items-center mx-auto">
-                <div className="bg-secondary w-full h-full flex flex-row gap-5 flex-wrap items-center justify-start p-5">
+            <div className="flex flex-col justify-center items-center mx-auto w-full">
+                <div className="bg-secondary w-full h-full flex flex-row gap-3 flex-wrap items-center justify-start p-5">
                     {
                         melks.map((melk) => (
-                            <Melk key={melk.id} melk={melk}/>
+                            <Melk key={melk.id} melk={melk} id={melk.id} />
                         ))
                     }
                 </div>
