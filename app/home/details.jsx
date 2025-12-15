@@ -44,7 +44,7 @@ export default function Details(props){
     const pricePerM = priceCon(pricePerMN)
     const fullPrice = priceCon(melks.total_price)
     return (
-        <div className="absolute inset-0 z-[100] flex justify-center items-center w-[100vw] h-[100vh]">
+        <div className="inset-0 z-[100] flex justify-center items-center w-[100vw] h-[100vh] fixed">
             <div className="bg-white rounded-4xl w-4/5 h-4/5 flex flex-row relative z-20" >
                 <section className="w-1/2 h-full flex flex-col justify-evenly items-center">
                     <div className="py-2 px-5 bg-gray-300 rounded-3xl w-4/5 shadow-2xl">

@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 let hasError = false;
 // let serverAddress = 'http://127.0.0.1:8010/'
-let serverAddress = 'http://192.168.1.102:8000/'
+let serverAddress = 'http://192.168.1.101:8000/'
 
 const TIMEOUT = 20000
 export { serverAddress };
@@ -62,7 +62,6 @@ function handleError400(error) {
 function handleError204(error) {
     hasError = false
     Swal.fire("موفقیت آمیز بود")
-    setTimeout(() => window.location = '/home', 1000)
     return error
 }
 function handleError401(error) {
