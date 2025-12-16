@@ -5,7 +5,7 @@ import handledFetch from "@/app/utility/handledfetch";
 import { getCookie } from "@/app/utility/cookie";
 import Loading from "@/app/loading";
 
-export default function EntityLoader() {
+export default function EntityLoader(props) {
     const [melks, setMelks] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -20,14 +20,15 @@ export default function EntityLoader() {
             redirect: "follow",
         };
 
-        handledFetch("property/management/", requestOptions,(res)=>{
+        handledFetch("property/management/?page="+props.page, requestOptions,(res)=>{
             console.log(res);
-            setMelks(res.properties);
+            props.setMaxPage(res.last_page);
+            setMelks(prev => [...res.properties]);
             // setMelks(...melks,res.image)
         })
 
             .finally(() => setLoading(false));
-    }, []);
+    }, [props.page]);
 
     if (loading)  return <Loading />;
     return (

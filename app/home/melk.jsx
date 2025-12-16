@@ -6,18 +6,22 @@ import {useState} from "react";
 import Details from "@/app/home/details";
 
 export default function Melk(props) {
+    const [maxLength,setMaxLength] = useState(1) ;
+    const [deleted, setDeleted] = useState(false);
     const images = () => {
         if (props.melk.attachments?.length > 0) {
             const attach = [];
-            const lenght = () => {
+            const length = () => {
                 if (props.melk.attachments?.length < 5) {
+                    // setMaxLength(props.melk.attachments?.length)
                     return props.melk.attachments?.length
                 } else {
+                    // setMaxLength(5)
                     return 5
                 }
             }
             console.log(props.melk.attachments?.length)
-            for (let i = 0; i < lenght(); i++) {
+            for (let i = 0; i < length(); i++) {
                 console.log(props.melk.attachments[i].attach)
                 attach.push(props.melk.attachments[i].attach)
             }
@@ -26,6 +30,7 @@ export default function Melk(props) {
             return [attach];
         } else return [defaultImage.src];
     }
+    const minPage = 1;
     const [details, setDetails] = useState(false);
     const [selectedImg, setSelectedImg] = useState(0);
     console.log("image : " + images())
@@ -50,6 +55,7 @@ export default function Melk(props) {
     const fullPrice = priceCon(props.melk.total_price)
     const deletePost = (e) => {
         e.preventDefault();
+        setDeleted(true);
         const myHeaders = new Headers();
         myHeaders.append("Content-Type", "application/json");
         myHeaders.append("Authorization", getCookie("accessToken"));
@@ -66,8 +72,14 @@ export default function Melk(props) {
 
         })
     }
+    const handlePlus = ()=>{
+        setSelectedImg(Math.min(selectedImg +1,maxLength));
+    }
+    const handleMin = ()=>{
+        setSelectedImg(Math.max(selectedImg - 1,minPage));
+    }
     return (
-        <div
+        <div style={deleted?{display:"none"}:{display:"flex"}}
             className="min-w-[200px] h-[350px] flex flex-col  justify-between bg-white rounded-2xl shadow-2xl overflow-hidden w-[24%]">
             {
 
@@ -103,6 +115,7 @@ export default function Melk(props) {
 
 
                 <div className="absolute right-0 h-[40px] w-[40px]"></div>
+                <div className="absolute left-0 h-[40px] w-[40px]"></div>
 
             </div>
 
