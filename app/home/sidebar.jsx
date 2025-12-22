@@ -20,7 +20,7 @@ export default function Sidebar(){
                     <Link href="/home"><button className="flex flex-row-reverse justify-between py-2 text-white w-full"><div className="w-[50px] flex justify-center items-center"><Image src={home} alt={"home"}/></div></button></Link>
                     <Link href="/home/createMelk"><button className="flex flex-row-reverse justify-between py-2 text-whitew-full"><div className="w-[50px] flex justify-center items-center"><Image width={28} src={add} alt={"add"}/></div></button></Link>
                     <button className="flex flex-row-reverse justify-between py-2 text-white w-full"><div className="w-[50px] flex justify-center items-center"><Image width={28} src={heart} alt={"favorite"}/></div></button>
-                    <Link href="/addCustomer"><button className="flex flex-row-reverse justify-between py-2 text-white w-full"><div className="w-[50px] flex justify-center items-center"><Image width={28} src={personAdd} alt={"personAdd"}/></div></button></Link>
+                    <Link href="/home/addCustomer"><button className="flex flex-row-reverse justify-between py-2 text-white w-full"><div className="w-[50px] flex justify-center items-center"><Image width={28} src={personAdd} alt={"personAdd"}/></div></button></Link>
                 </div>
                 <button className="flex flex-row-reverse w-[50px] justify-center items-center py-2  text-white " onClick={()=>{
                     removeCookie();

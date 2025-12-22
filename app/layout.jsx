@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./addon.css"
 import localFont from 'next/font/local'
 import { ToastContainer, toast } from 'react-toastify';
 import {AuthProvider} from "@/app/home/AuthContext";

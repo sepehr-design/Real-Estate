@@ -7,7 +7,7 @@ import Sidebar from "@/app/home/sidebar";
 import {useEffect, useState} from "react";
 import {getCookie} from "@/app/utility/cookie";
 import handledFetch from "@/app/utility/handledfetch";
-import Customer from "@/app/addCustomer/customer";
+import Customer from "@/app/home/addCustomer/customer";
 import plus from "@/app/assets/add_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg"
 import Image from "next/image";
 

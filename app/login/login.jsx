@@ -1,5 +1,5 @@
 "use client"
-import {useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {serverAddress} from "@/app/utility/handledfetch";
 import Loader from "@/app/login/loader";
 import Swal from "sweetalert2";
@@ -13,50 +13,62 @@ export default function LoginForm() {
     const [phoneNumber, setPhoneNumber] = useState("");
     const [loading, setLoading] = useState(false);
     const [otp, setOtp] = useState(['', '', '', '']);
+    const [otpSent, setOtpSent] = useState(false);
+    const [timeLimit, setTimeLimit] = useState(0);
     const inputRefs = useRef([]);
     const {setIsLoggedIn} = useAuth();
     const handleSubmit = async (e) => {
         setLoading(true);
         e.preventDefault();
-        const myHeaders = new Headers();
-        myHeaders.append("Content-Type", "application/json");
-        const raw = {
-            "phone_number": phoneNumber,
-            "code": ""
-        }
-        const requestOptions = {
-            method: "POST",
-            headers: myHeaders,
-            body: JSON.stringify(raw),
-            redirect: "follow",
-        }
-        await fetch(`${serverAddress}accounts/logister`, requestOptions)
-            .then((result) => {
-                console.log(result)
-                if (result.status === 200){
-                    setChecked(true)
-                    return result.json();
-                }
-                if (result.status === 400) return Swal.fire({
-                    icon: "error",
-                    title: "مشکلی پیش آمده !",
-                })
-                if (result.status === 406) {
-                    return Swal.fire({
+        if (!otpSent){
+            const myHeaders = new Headers();
+            myHeaders.append("Content-Type", "application/json");
+            const raw = {
+                "phone_number": phoneNumber,
+                "code": ""
+            }
+            const requestOptions = {
+                method: "POST",
+                headers: myHeaders,
+                body: JSON.stringify(raw),
+                redirect: "follow",
+            }
+            await fetch(`${serverAddress}accounts/logister`, requestOptions)
+                .then((result) => {
+                    console.log(result)
+                    if (result.status === 200){
+                        setChecked(true);
+                        setOtpSent(true);
+                        setTimeLimit(120);
+                        return result.json();
+                    }
+                    if (result.status === 400) return Swal.fire({
                         icon: "error",
-                        title: "مشکلی پیش آمده 406!",
+                        title: "مشکلی پیش آمده !",
                     })
-                }
-                if (result.status === 411) return Swal.fire({
-                    icon: "error",
-                    title: "مشکلی پیش آمده 411!",
+                    if (result.status === 406) {
+                        return Swal.fire({
+                            icon: "error",
+                            title: "مشکلی پیش آمده 406!",
+                        })
+                    }
+                    if (result.status === 411) return Swal.fire({
+                        icon: "error",
+                        title: "مشکلی پیش آمده 411!",
+                    })
+                }).then((result) => {
+                    console.log(result)
+                }).catch((error) => {console.log(error)})
+                .finally(() => {
+                    setLoading(false);
                 })
-            }).then((result) => {
-                console.log(result)
-        }).catch((error) => {console.log(error)})
-            .finally(() => {
-            setLoading(false);
-        })
+        }
+        else {
+            return Swal.fire({
+                icon: "error",
+                title: `لطفا ${timeLimit} ثانیه صبر کنید . . . `,
+            })
+        }
     }
     const handleChange = (index, value) => {
         if (!/^\d*$/.test(value)) return;
@@ -80,7 +92,13 @@ export default function LoginForm() {
             inputRefs.current[index + 1]?.focus();
         }
     };
-
+    const clearOtp = () => {
+        setOtp(Array(otp.length).fill(""));
+        inputRefs.current.forEach(input => {
+            if (input) input.value = "";
+        });
+        inputRefs.current[0]?.focus();
+    };
     function login(e) {
         let success = false;
         e.preventDefault();
@@ -134,16 +152,33 @@ export default function LoginForm() {
                 console.log(err)
             })
             .finally(() => {
+                clearOtp();
                 setLoading(false);
             })
     }
+    useEffect(() => {
+        if (!otpSent) return;
+
+        const interval = setInterval(() => {
+            setTimeLimit(prev => {
+                if (prev <= 1) {
+                    clearInterval(interval);
+                    setOtpSent(false);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [otpSent]);
 
     return (
         checked ? (
             <form onSubmit={login} className="flex flex-col items-center justify-center">
                 <h2 className="font-bold text-xl">کد ارسال شده را وارد کنید</h2>
                 {
-                    <div className="flex gap-2.5 justify-center my-5 flex-row-reverse">
+                    <div className="flex gap-2.5 justify-center mt-4 flex-row-reverse">
                         {otp.map((digit, index) => (
                             <input
                                 key={index}
@@ -161,7 +196,13 @@ export default function LoginForm() {
                         ))}
                     </div>
                 }
-                <button type="submit" className="text-white bg-secondary rounded-4xl px-8 py-3 mb-5"
+                <div className="flex flex-col items-center justify-center my-3 gap-2">
+                    <h2>کد به شما ارسال شد ...</h2>
+                    {
+                        otpSent?(<button className="hover:shadow-none!">ارسال دوباره در {timeLimit}</button>):(<button onClick={handleSubmit} className="cursor-pointer text-primary hover:shadow-none! hover:underline">ارسال دوباره</button>)
+                    }
+                </div>
+                <button type="submit" className="text-white bg-secondary rounded-4xl px-8 py-3 mb-3"
                         disabled={loading}>{
                     loading ? <Loader/> : "تایید"
                 }</button>

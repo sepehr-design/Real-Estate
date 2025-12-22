@@ -1,10 +1,12 @@
 "use client"
 
-import down from  "@/app/assets/keyboard_arrow_down_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg"
+import down from "@/app/assets/keyboard_arrow_down_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg"
 import {useState} from "react";
 import Image from "next/image";
 import {getCookie} from "@/app/utility/cookie";
 import handledFetch from "@/app/utility/handledfetch";
+import edit from "@/app/assets/edit_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg"
+import deletePost from "@/app/assets/delete_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg"
 
 
 export default function Customer(props) {
@@ -56,7 +58,7 @@ export default function Customer(props) {
     return (
         <div className="flex flex-col justify-center items-center gap-1 ">
             <div className="w-full flex flex-row justify-evenly bg-gray-300 rounded-2xl p-2 relative">
-                <div style={moreInfo?{transform:'rotate(180deg)'}: {}} className="absolute right-2 cursor-pointer transition-all" onClick={() => setMoreInfo(!moreInfo)}><Image src={down} alt={"down"} width={25}/></div>
+                <div style={moreInfo?{transform:'rotate(180deg)'}: {}} className="absolute top-3.5 hover:shadow-[0_0_10px_#000_inset] rounded-full right-2 cursor-pointer transition-all" onClick={() => setMoreInfo(!moreInfo)}><Image src={down} alt={"down"} width={25}/></div>
                 <div className="w-1/3 flex flex-row justify-center border-l-2 border-white gap-1" onClick={() => setMoreInfo(!moreInfo)}>
                     <h3>{props.first_name}</h3>
                     <h3>{props.last_name}</h3>
@@ -67,8 +69,8 @@ export default function Customer(props) {
                     <div>{props.phone_number3}</div>
                 </div>
                 <div className="w-1/3 flex flex-row justify-evenly">
-                    <button onClick={()=>setEditMode(true)}>edit</button>
-                    <button onClick={deleteCustomer}>delete</button>
+                    <button className="rounded-2xl p-1.5" onClick={()=>setEditMode(true)}><Image src={edit} alt="edit"/></button>
+                    <button className="rounded-2xl p-1.5" onClick={deleteCustomer}><Image src={deletePost} alt="delete"/></button>
                 </div>
 
             </div>
