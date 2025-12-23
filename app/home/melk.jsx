@@ -4,6 +4,7 @@ import {getCookie} from "@/app/utility/cookie";
 import handledFetch from "@/app/utility/handledfetch";
 import {useState} from "react";
 import Details from "@/app/home/details";
+import {serverAddress} from "@/app/utility/handledfetch";
 
 export default function Melk(props) {
     const [maxLength,setMaxLength] = useState(1) ;
@@ -22,8 +23,10 @@ export default function Melk(props) {
             }
             console.log(props.melk.attachments?.length)
             for (let i = 0; i < length(); i++) {
-                console.log(props.melk.attachments[i].attach)
-                attach.push(props.melk.attachments[i].attach)
+                const cleanServerAddress = serverAddress.replace(/\/$/, '');
+
+                attach.push(cleanServerAddress + props.melk.attachments[i].attach);
+
             }
 
             if (Array.isArray(attach)) return attach;

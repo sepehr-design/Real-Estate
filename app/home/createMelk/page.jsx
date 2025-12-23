@@ -37,21 +37,36 @@ export default function CreateMelk() {
         title: "",
         phone_number: "",
     });
-    // const [picture, setPicture] = useState({});
+    const [pictures, setPictures] = useState([]);
+    const [bgImage, setBgImage] = useState(null); // عکس پس‌زمینه کانتینر
 
+    const handleFileChange = (e) => {
+        const newFiles = Array.from(e.target.files);
+
+        // اضافه کردن فایل‌های جدید به آرایه قبلی
+        setPictures((prev) => [...prev, ...newFiles]);
+
+        // اگر background هنوز ست نشده، اولین تصویر جدید را ست کن
+        if (newFiles.length > 0 && !bgImage) {
+            setBgImage(URL.createObjectURL(newFiles[0]));
+        }
+    };
+    const removePicture = (index) => {
+        setPictures((prev) => prev.filter((_, i) => i !== index));
+
+        // اگر اولین تصویر حذف شد، bgImage را به تصویر بعدی تغییر بده
+        if (index === 0) {
+            setBgImage(pictures[1] ? URL.createObjectURL(pictures[1]) : null);
+        }
+    };
     const submit = (e) => {
         e.preventDefault();
         console.log(getCookie("accessToken"));
         const myHeaders = new Headers();
         myHeaders.append("Content-Type", "application/json");
         myHeaders.append("Authorization", getCookie("accessToken"));
-        // let picId = null;
-        // const formData = new FormData();
-        // formData.append("propety_info", JSON.stringify(information));
-        // formData.append("contact", JSON.stringify(contact));
-        // for (let pair of formData.entries()) {
-        //     console.log(pair[0], pair[1]);
-        // }
+        let picId = null;
+
         const requestOptions = {
             method: "POST",
             headers: myHeaders,
@@ -60,18 +75,31 @@ export default function CreateMelk() {
                 'propety_info': information,
                 "contact": contact,
             })
-            // formData
             ,
             redirect: "follow",
         };
+
+
+        handledFetch("property/management/", requestOptions, (res) => {
+            console.log(res);
+            const picId = res.id;
+            if (pictures.length > 0) {
+                submitImage(picId);
+            }
+        })
+    }
+    const submitImage = (id) => {
+        const formData = new FormData();
+        pictures.forEach((file) => formData.append("images", file));
+        const myHeaders = new Headers();
+        myHeaders.append("Authorization", getCookie("accessToken"));
         const requestOptionsPic = {
             method: "POST",
             headers: myHeaders,
-            body: JSON.stringify({}),
+            body: formData,
             redirect: "follow",
         }
-
-        handledFetch("property/management/", requestOptions, (res) => {
+        handledFetch(`property/management/${id}/attachment/`, requestOptionsPic, (res) => {
             console.log(res);
         })
     }
@@ -282,6 +310,11 @@ export default function CreateMelk() {
                                                 className="basis-5/12 sm:basis-1/2 w-full h-9/10 flex flex-col justify-evenly items-center gap-2">
                                                 <div className="w-full flex flex-col justify-evenly items-center gap-5">
                                                     <div
+                                                        style={{
+                                                            backgroundImage: bgImage ? `url(${bgImage})` : "none",
+                                                            backgroundSize: "cover",
+                                                            backgroundPosition: "center",
+                                                        }}
                                                         className="w-4/5 flex flex-col justify-evenly items-center h-[225px] cursor-pointer shadow-2xl rounded-2xl relative">
                                                         <div
                                                             className="absolute w-10 h-10 flex items-center justify-center">
@@ -292,11 +325,32 @@ export default function CreateMelk() {
                                                             </svg>
                                                         </div>
                                                         <input id={"image"} className="size-full opacity-0"
+                                                               onChange={handleFileChange}
+                                                               multiple
                                                                type={"file"}/>
                                                     </div>
-                                                    <div className="h-10 flex flex-row shadow-2xl rounded-2xl w-4/5">
-
-                                                    </div>
+                                                    {pictures.length > 0 && (
+                                                        <div className="flex flex-wrap gap-2 w-4/5">
+                                                            {pictures.map((file, index) => (
+                                                                <div key={index} className="relative w-20 h-20 rounded-lg overflow-hidden shadow-md">
+                                                                    <Image
+                                                                        src={URL.createObjectURL(file)}
+                                                                        alt={`preview-${index}`}
+                                                                        className="w-full h-full object-cover"
+                                                                        width={80}
+                                                                        height={80}
+                                                                    />
+                                                                    <button
+                                                                        onClick={() => removePicture(index)}
+                                                                        type={"button"}
+                                                                        className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                                                                    >
+                                                                        ×
+                                                                    </button>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
 
 

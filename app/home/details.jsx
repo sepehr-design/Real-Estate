@@ -1,284 +1,422 @@
 "use client";
 
-import {useEffect, useState} from "react";
-import {getCookie} from "@/app/utility/cookie";
-import handledFetch from "@/app/utility/handledfetch";
+import { useEffect, useState } from "react";
+import { getCookie } from "@/app/utility/cookie";
+import handledFetch, {serverAddress} from "@/app/utility/handledfetch";
+import BigPic from "@/app/bigPic";
 
-export default function Details(props) {
-    const [editModeOff, setEditModeOff] = useState(true);
+export default function Details({ id, setDetails }) {
+    const [editMode, setEditMode] = useState(false);
+    const [melks, setMelks] = useState(null); // داده اصلی
+    const [form, setForm] = useState(null); // فرم ویرایش
+    const [pictures, setPictures] = useState([]); // File ها + عکس‌های قبلی
+    const [mainImage, setMainImage] = useState(null); // عکس شاخص
+    const [fullscreenImage, setFullscreenImage] = useState(null);
+    const cleanServerAddress = serverAddress.replace(/\/$/, '');
+    const getImageSrc = (img) => {
+        if (!img) return "";
 
-    const [melks, setMelks] = useState({
-        title: "",
-        description: "",
-        address: "",
-        owner: "",
-        area: 0,
-        year: "",
-        total_price: 0,
-        floor: "",
-        unit: "",
-        rooms: "",
-        type: "",
-        has_elevator: false,
-        has_parking: false,
-        has_storage: false,
-        attachments: [],
-        contact:null,
-    });
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
-    const [address, setAddress] = useState("");
-    const [owner, setOwner] = useState("");
-    const [area, setArea] = useState(0);
-    const [year, setYear] = useState("");
-    const [total_price, setTotalPrice] = useState(0);
-    const [floor, setFloor] = useState("");
-    const [unit, setUnit] = useState("");
-    const [room, setRoom] = useState("");
-    const [type, setType] = useState("");
-    const [has_elevator, setHas_elevator] = useState(null);
-    const [has_parking, setHas_parking] = useState(null);
-    const [has_storage, setHas_storage] = useState(null);
-    const [attachment, setAttachment] = useState([]);
-    const [contact, setContact] = useState({});
-    const [loading, setLoading] = useState(true);
+        // فایل جدید
+        if (img instanceof File) {
+            console.log(URL.createObjectURL(img))
+            return URL.createObjectURL(img);
+        }
 
+        // string ساده
+        if (typeof img === "string") {
+            console.log(img);
+            return cleanServerAddress + img;
+        }
+
+        // آبجکت بک‌اند
+        if (typeof img === "object" && img.attach) {
+            console.log(img.attach);
+            return cleanServerAddress + img.attach;
+        }
+
+        return "";
+    };
+
+    // فچ کردن اطلاعات ملک
     useEffect(() => {
-        const myHeaders2 = new Headers();
-        myHeaders2.append("Content-Type", "application/json");
-        myHeaders2.append("Authorization", getCookie("accessToken"));
+        const fetchData = async () => {
+            const headers = new Headers({
+                "Content-Type": "application/json",
+                Authorization: getCookie("accessToken"),
+            });
 
-        const requestOptions = {
-            method: "GET",
-            headers: myHeaders2,
-            redirect: "follow",
+            const requestOptions = { method: "GET", headers, redirect: "follow" };
+
+            handledFetch(`property/management/${id}`, requestOptions, (res) => {
+                setMelks(res);
+                setForm(res);
+                if (res.attachments?.length) {
+                    console.log(res.attachments);
+                    setPictures(res.attachments);
+                    setMainImage(res.attachments[1]);
+                }
+
+            });
         };
 
-        handledFetch(
-            "property/management/" + props.id,
-            requestOptions,
-            (res) => {
-                console.log(res);
-                setMelks(res);
-                setLoading(false);
-            }
-        );
-    }, [props.id]);
+        fetchData();
+    }, [id]);
+    const handleAddImages = (e) => {
+        if (!editMode) return;
 
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+
+        setPictures((prev) => [...prev, ...files]);
+
+        if (!mainImage) {
+            setMainImage(URL.createObjectURL(files[0]));
+        }
+    };
+    const removeImage = (index) => {
+        setPictures((prev) => {
+            const updated = prev.filter((_, i) => i !== index);
+            // اگر عکس شاخص حذف شد
+            if (index === 0) {
+                if (updated.length) {
+                    setMainImage(
+                        typeof updated[0] === "string"
+                            ? updated[0]
+                            : URL.createObjectURL(updated[0])
+                    );
+                } else {
+                    setMainImage(null);
+                }
+            }
+            return updated;
+        });
+    };
+
+    // تغییرات فرم
+    const handleChange = (field, value) => {
+        setForm((prev) => ({ ...prev, [field]: value }));
+    };
+
+    // toggle برای boolean ها
+    const toggleBoolean = (field) => {
+        setForm((prev) => ({ ...prev, [field]: !prev[field] }));
+    };
+
+    // ارسال تغییرات
     const submitEditMode = (e) => {
         e.preventDefault();
-        const myHeaders = new Headers();
-        myHeaders.append("Content-Type", "application/json");
-        myHeaders.append("Authorization", getCookie("accessToken"));
+        if (!form || !melks) return;
+
+        const edited = Object.keys(form).reduce((acc, key) => {
+            if (JSON.stringify(form[key]) !== JSON.stringify(melks[key])) {
+                acc[key] = form[key];
+            }
+            return acc;
+        }, {});
+
+        const headers = new Headers({
+            "Content-Type": "application/json",
+            Authorization: getCookie("accessToken"),
+        });
 
         const requestOptions = {
             method: "PUT",
-            headers: myHeaders,
-            body: JSON.stringify(melks),
+            headers,
+            body: JSON.stringify(edited),
             redirect: "follow",
         };
-        handledFetch(
-            `property/management/${props.id}/`,
-            requestOptions,
-            (res) => {
-                console.log(res);
-                setEditModeOff(true);
-            }
-        );
 
-    }
+        handledFetch(`property/management/${id}/`, requestOptions, (res) => {
+            console.log(res);
+        });
+    };
 
-    const pricePerMN =
-        melks.area && melks.total_price
-            ? Math.round(melks.total_price / melks.area)
-            : 0;
+    const cancelEditMode = (e) => {
+        e.preventDefault();
+        setForm(melks);
+        setEditMode(false);
+    };
 
-    const priceCon = (price = 0) =>
-        price.toLocaleString("fa-IR");
 
-    const pricePerM = priceCon(pricePerMN);
-    const fullPrice = priceCon(melks.total_price);
+    const effectiveArea = (form?.area || melks?.area) || 0;
+    const effectiveTotalPrice = (form?.total_price || melks?.total_price) || 0;
+    const pricePerM = effectiveArea && effectiveTotalPrice
+        ? Math.round(effectiveTotalPrice / effectiveArea).toLocaleString("fa-IR")
+        : 0;
+    const fullPrice = melks?.total_price?.toLocaleString("fa-IR") || 0;
+
+    const booleanFields = [
+        { key: "has_elevator", label: "آسانسور" },
+        { key: "has_parking", label: "پارکینگ" },
+        { key: "has_storage", label: "انبار" },
+    ];
 
     return (
         <div className="fixed inset-0 z-100 flex justify-center items-center w-screen h-screen">
             <div className="bg-white rounded-4xl w-4/5 h-4/5 flex flex-row relative z-20">
-                <section className="w-1/2 h-full flex flex-col justify-evenly items-center">
+                <section className="w-3/5 h-full flex flex-col justify-evenly items-center">
+                    {/* تیتر */}
                     <div className="py-2 px-5 bg-gray-300 rounded-3xl w-4/5 shadow-2xl flex flex-row gap-3">
                         <h2>تیتر :</h2>
-                        <input defaultValue={melks.title} disabled={editModeOff} onChange={(e)=>setTitle(e.target.value)} className="w-7/10" style={editModeOff?{background:"transparent"}:{background:"white"}}/>
+                        <input
+                            value={form?.title || ""}
+                            disabled={!editMode}
+                            onChange={(e) => handleChange("title", e.target.value)}
+                            className="w-8/10 text-center rounded-full"
+                            style={{ background: editMode ? "white" : "transparent" }}
+                        />
                     </div>
 
+                    {/* boolean fields */}
                     <div className="flex gap-5">
-                        <div
-                            onClick={() => {
-                                if (editModeOff) return;
-
-                                if(has_elevator===null){
-                                    setHas_elevator(!melks.has_elevator);
-                                }
-                                else {
-                                    setHas_elevator(!has_elevator);
-                                }
-                            }}
-                            className={`${
-                                melks.has_elevator ? "bg-green-500" : "bg-red-500"
-                            } py-2 px-5 text-white rounded-4xl shadow-2xl ${editModeOff ? "" : "cursor-pointer"}`}
-                        >
-                            آسانسور : {melks.has_elevator ? "دارد" : "ندارد"}
-                        </div>
-                        <div
-                            onClick={() => {
-                                if (editModeOff) return;
-
-                                setMelks(prev => ({
-                                    ...prev,
-                                    has_parking: !prev.has_parking,
-                                }));
-                            }}
-                            className={`${melks.has_parking ? "bg-green-500" : "bg-red-500"} py-2 px-5 text-white rounded-4xl shadow-2xl ${editModeOff ? "" : "cursor-pointer"}`}>
-                            پارکینگ : {melks.has_parking ? "دارد" : "ندارد"}
-                        </div>
-                        <div
-                            onClick={() => {
-                                if (editModeOff) return;
-
-                                setMelks(prev => ({
-                                    ...prev,
-                                    has_storage: !prev.has_storage,
-                                }));
-                            }}
-                            className={`${melks.has_storage ? "bg-green-500" : "bg-red-500"} py-2 px-5 text-white rounded-4xl shadow-2xl ${editModeOff ? "" : "cursor-pointer"}`}>
-                            انبار : {melks.has_storage ? "دارد" : "ندارد"}
-                        </div>
+                        {booleanFields.map(({ key, label }) => (
+                            <div
+                                key={key}
+                                onClick={() => editMode && toggleBoolean(key)}
+                                className={`flex flex-row gap-2 py-2 px-5 text-white rounded-4xl shadow-2xl cursor-pointer ${
+                                    form?.[key] ? "bg-green-500" : "bg-red-500"
+                                }`}
+                            >
+                                <h4>{label} :</h4>
+                                <div>{form?.[key] ? "دارد" : "ندارد"}</div>
+                            </div>
+                        ))}
                     </div>
 
+                    {/* نوع و متراژ */}
                     <div className="flex gap-5 w-full items-center justify-center">
                         <div className="w-2/5 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
                             <h4 className="py-2">نوع :</h4>
-                            {
-                                editModeOff?(melks.type === "residental"
-                                ? <div>مسکونی</div>
-                                : melks.type === "office"
-                                        ? <div>اداری</div>
-                                    : melks.type === "commercial"
-                                            ? <div>تجاری</div>
-                                            :<div>صنعتی</div>):(
-                                    <select
-                                        onChange={e => setMelks(prev=>({
-                                            ...prev,
-                                            type: e.target.value
-                                        }))}
-                                        className="w-[100px] rounded-full px-2 py-1 focus:border-secondary text-center bg-[#F0F0F0] active:rounded-none focus:rounded-none "
-                                        id={"type"} defaultValue={melks.type}>
-                                        <option value={"residential"}>مسکونی</option>
-                                        <option value={"office"}>اداری</option>
-                                        <option value={"commercial"}>تجاری</option>
-                                        <option value={"industrial"}>صنعتی</option>
-                                    </select>
-                                )}
+                            {editMode ? (
+                                <select
+                                    value={form.type}
+                                    onChange={(e) => handleChange("type", e.target.value)}
+                                    className="w-[100px] rounded-full px-2 py-1 text-center bg-[#F0F0F0]"
+                                >
+                                    <option value="residential">مسکونی</option>
+                                    <option value="office">اداری</option>
+                                    <option value="commercial">تجاری</option>
+                                    <option value="industrial">صنعتی</option>
+                                </select>
+                            ) : (
+                                <div>
+                                    {form?.type === "residential"
+                                        ? "مسکونی"
+                                        : form?.type === "office"
+                                            ? "اداری"
+                                            : form?.type === "commercial"
+                                                ? "تجاری"
+                                                : "صنعتی"}
+                                </div>
+                            )}
                         </div>
                         <div className="w-1/3 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-1 justify-center items-center">
                             <h4>متراژ : </h4>
-                            <input value={melks.area} disabled={editModeOff} onChange={(e)=>setMelks(prev => ({
-                                ...prev,
-                                area: e.target.value ,
-                            }))} className="w-10 text-center p-2 rounded-full" style={editModeOff?{background:"transparent"}:{background:"white"}}/>
+                            <input
+                                type="number"
+                                value={form?.area??0}
+                                disabled={!editMode}
+                                onChange={(e) => handleChange("area", e.target.value)}
+                                className="w-10 text-center py-2 rounded-full"
+                                style={{ background: editMode ? "white" : "transparent" }}
+                            />
                             <h4> متر</h4>
                         </div>
                     </div>
 
-                    <div className="flex gap-5">
-                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
-                            <h4>اتاق : </h4>
-                            <input value={melks.rooms} disabled={editModeOff} onChange={(e)=>setMelks(prev => ({
-                                ...prev,
-                                rooms: e.target.value ,
-                            }))} className="w-10 text-center p-2 rounded-full" style={editModeOff?{background:"transparent"}:{background:"white"}}/>
+                    {/* سال ساخت و شماره مالک */}
+                    <div className="flex gap-5 w-full items-center justify-center">
+                        <div className="w-2/5 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-1 justify-center items-center">
+                            <h4>سال ساخت : </h4>
+                            <input
+                                type="number"
+                                value={form?.year??1400}
+                                min="1300"
+                                max="1500"
+                                disabled={!editMode}
+                                onChange={(e) => handleChange("year", e.target.value)}
+                                className="w-16 text-center py-2 rounded-full"
+                                style={{ background: editMode ? "white" : "transparent" }}
+                            />
                         </div>
-                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
-                            <h4>طبقه : </h4>
-                            <input value={melks.floor} disabled={editModeOff} onChange={(e)=>setMelks(prev => ({
-                                ...prev,
-                                floor: e.target.value ,
-                            }))} className="w-10 text-center p-2 rounded-full" style={editModeOff?{background:"transparent"}:{background:"white"}}/>
-                        </div>
-                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
-                            <h4>واحد : </h4>
-                            <input value={melks.unit} disabled={editModeOff} onChange={(e)=>setMelks(prev => ({
-                                ...prev,
-                                unit: e.target.value ,
-                            }))} className="w-10 text-center p-2 rounded-full" style={editModeOff?{background:"transparent"}:{background:"white"}}/>
+                        <div className="w-1/3 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-col gap-1 justify-center items-center">
+                            <h4>شماره مالک </h4>
+                            <input
+                                type="text"
+                                value={form?.owner??0}
+                                disabled={!editMode}
+                                onChange={(e) => handleChange("owner", e.target.value)}
+                                className="w-30 text-center py-2 rounded-full"
+                                style={{ background: editMode ? "white" : "transparent" }}
+                            />
                         </div>
                     </div>
 
-                    <div className="flex gap-5">
+                    {/* طبقه، واحد و اتاق */}
+                    <div className="flex gap-5 w-full items-center justify-center">
+                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                            <h4>طبقه : </h4>
+                            <input
+                                value={form?.floor??0}
+                                disabled={!editMode}
+                                onChange={(e) => handleChange("floor", e.target.value)}
+                                className="w-10 text-center p-2 rounded-full"
+                                style={{ background: editMode ? "white" : "transparent" }}
+                            />
+                        </div>
+                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                            <h4>واحد : </h4>
+                            <input
+                                value={form?.unit??0}
+                                disabled={!editMode}
+                                onChange={(e) => handleChange("unit", e.target.value)}
+                                className="w-10 text-center p-2 rounded-full"
+                                style={{ background: editMode ? "white" : "transparent" }}
+                            />
+                        </div>
+                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                            <h4>اتاق : </h4>
+                            <input
+                                value={form?.rooms??0}
+                                disabled={!editMode}
+                                onChange={(e) => handleChange("rooms", e.target.value)}
+                                className="w-10 text-center p-2 rounded-full"
+                                style={{ background: editMode ? "white" : "transparent" }}
+                            />
+                        </div>
+                    </div>
+
+                    {/* قیمت */}
+                    <div className="flex gap-5 w-full items-center justify-center">
                         <div className="flex flex-col items-center py-2 px-5 bg-gray-300 rounded-3xl shadow-xl">
                             <h4>قیمت هر متر</h4>
                             <div>{pricePerM} تومان</div>
                         </div>
                         <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
                             <h4>قیمت کل</h4>
-                            {
-                                editModeOff?<div>{fullPrice} تومان</div>:(<input value={melks.total_price} disabled={editModeOff} onChange={(e)=>setMelks(prev => ({
-                                    ...prev,
-                                    total_price: e.target.value ,
-                                }))} className="w-30 text-center p-2 rounded-full" style={editModeOff?{background:"transparent"}:{background:"white"}}/>)
-                            }
-
+                            {editMode ? (
+                                <input
+                                    type="number"
+                                    value={form?.total_price}
+                                    disabled={!editMode}
+                                    onChange={(e) => handleChange("total_price", e.target.value)}
+                                    className="w-30 text-center p-2 rounded-full"
+                                    style={{ background: editMode ? "white" : "transparent" }}
+                                />
+                            ) : (
+                                <div>{fullPrice} تومان</div>
+                            )}
                         </div>
                     </div>
                 </section>
 
-                <section className="w-1/2 h-full flex flex-col justify-evenly items-center">
+                {/* بخش عکس و آدرس و توضیحات */}
+                <section className="w-2/5 h-full flex flex-col justify-evenly items-center ml-5">
+                    <div className="w-full flex flex-col items-center gap-4">
 
-                    <div className="w-full h-[30vh] flex flex-col items-center justify-center">
-                        <div className="rounded-4xl h-7/10 w-full"></div>
-                        <div className="rounded-4xl h-3/10 w-full bg-gray-300 shadow-2xl overflow-x-scroll"></div>
+                        {/* عکس شاخص */}
+                        <div
+                            className="w-4/5 h-[220px] rounded-2xl shadow-2xl bg-gray-200 relative flex items-center justify-center"
+                            style={{
+                                backgroundImage: pictures[0]
+                                    ? `url(${getImageSrc(pictures[0])})`
+                                    : "none",
+                                backgroundSize: "contain",
+                                backgroundRepeat: "no-repeat",
+                                backgroundPosition: "center",
+                            }}
+                            onClick={() => setFullscreenImage(pictures[0])}
+                        >
+                            {!pictures.length && <span>تصویر شاخص</span>}
+
+                            {editMode && (
+                                <input
+                                    type="file"
+                                    multiple
+                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                    onChange={(e) => {
+                                        const files = Array.from(e.target.files);
+                                        setPictures((prev) => [...prev, ...files]);
+                                    }}
+                                />
+                            )}
+                        </div>
+
+                        {/* گالری تصاویر */}
+                        <div className="flex flex-wrap gap-2 w-4/5">
+                            {Array.isArray(pictures) &&
+                                pictures.map((img, index) => {
+                                    const src = getImageSrc(img);
+                                    if (!src) return null;
+
+                                    return (
+                                        <div
+                                            key={img.id ?? index}
+                                            className="relative w-20 h-20 rounded-xl overflow-hidden shadow-md"
+                                        >
+                                            <img
+                                                src={src}
+                                                className="w-full h-full object-cover"
+                                                alt="attachment"
+                                                onClick={() => setFullscreenImage(pictures[index])}
+                                            />
+
+                                            {/* دکمه حذف */}
+                                            <button
+                                                onClick={() =>
+                                                    setPictures((prev) =>
+                                                        prev.filter((_, i) => i !== index)
+                                                    )
+                                                }
+                                                className="absolute top-1 right-1 bg-red-500 text-white text-xs rounded-full px-2"
+                                            >
+                                                ×
+                                            </button>
+                                        </div>
+                                    );
+                                })}
+                        </div>
                     </div>
                     <div className="flex gap-5 w-full">
                         <h3>آدرس :</h3>
-                        <p>{melks.address}</p>
+                        <p>{form?.address}</p>
                     </div>
                     <div className="flex gap-5 w-full">
                         <h3>توضیحات :</h3>
-                        <p>{melks.description}</p>
+                        <p>{form?.description}</p>
                     </div>
                 </section>
 
+                {/* دکمه‌ها */}
                 <button
-                    onClick={()=>setEditModeOff(false)}
-                    className="absolute top-2 left-10 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-primary items-center justify-center hover:bg-white hover:text-primary group">
-                    <svg xmlns="http://www.w3.org/2000/svg" className=" group-hover:fill-primary" height="24px"
-                         viewBox="0 -960 960 960" width="24px" fill="#ffffff">
-                        <path
-                            d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>
-                    </svg>
-                    ویرایش
+                    onClick={editMode ? submitEditMode : () => setEditMode(true)}
+                    className="absolute top-2 left-10 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-primary items-center justify-center hover:bg-white hover:text-primary group"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:fill-primary" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
+                    <h4>ویرایش </h4>
                 </button>
                 <button
-                    className="absolute top-2 right-4 rounded-full size-10 flex justify-center items-center hover:!shadow-none"
-                    onClick={() => props.setDetails(false)}>
-                    <svg xmlns="http://www.w3.org/2000/svg" className="hover:fill-red-500" height="32px"
-                         viewBox="0 -960 960 960" width="32px" fill="#000000">
-                        <path
-                            d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
-                    </svg>
+                    className="absolute top-2 right-4 rounded-full size-10 flex justify-center items-center hover:shadow-none! group"
+                    onClick={() => setDetails(false)}
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:fill-red-500" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
                 </button>
-                <button
-                    onClick={submitEditMode}
-                    className="absolute top-2 left-100 w-5 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-primary items-center justify-center hover:bg-white hover:text-primary group">
-                    <svg xmlns="http://www.w3.org/2000/svg" className=" group-hover:fill-primary" height="24px"
-                         viewBox="0 -960 960 960" width="24px" fill="#ffffff">
-                        <path
-                            d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>
-                    </svg>
-                    ثبت
-                </button>
+                {editMode && (
+                    <button
+                        onClick={cancelEditMode}
+                        className="absolute top-2 left-50 w-30 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-red-500 items-center justify-center hover:bg-white hover:text-red-500 group"
+                    >
+                        انصراف
+                    </button>
+                )}
             </div>
-
+            <BigPic open={!!fullscreenImage}
+                    image={fullscreenImage}
+                    onClose={() => setFullscreenImage(null)}
+                    getImageSrc={getImageSrc}/>
             <div
                 className="absolute inset-0 bg-black/50"
-                onClick={() => props.setDetails(false)}
+                onClick={() => setDetails(false)}
             ></div>
         </div>
     );
