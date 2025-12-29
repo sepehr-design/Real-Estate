@@ -7,6 +7,7 @@ import {getCookie} from "@/app/utility/cookie";
 import handledFetch from "@/app/utility/handledfetch";
 import edit from "@/app/assets/edit_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg"
 import deletePost from "@/app/assets/delete_24dp_FFFFFF_FILL0_wght400_GRAD0_opsz24.svg"
+import Swal from "sweetalert2";
 
 
 export default function Customer(props) {
@@ -22,18 +23,29 @@ export default function Customer(props) {
     });
     const deleteCustomer = (e) => {
         e.preventDefault()
-        const myHeaders = new Headers();
-        myHeaders.append("Content-Type", "application/json");
-        myHeaders.append("Authorization", getCookie("accessToken"));
+        Swal.fire({
+            icon: "info",
+            title: "آیا میخواهید این مشتری را حذف کنید؟",
+            showDenyButton: true,
+            denyButtonText: `حذف`,
+            confirmButtonText: "انصراف",
 
-        const requestOptions = {
-            method: "DELETE",
-            headers: myHeaders,
-            redirect: "follow",
-        };
+        }).then((result) => {
+            if (result.isDenied) {
+                const myHeaders = new Headers();
+                myHeaders.append("Content-Type", "application/json");
+                myHeaders.append("Authorization", getCookie("accessToken"));
 
-        handledFetch("accounts/customer/"+props.phone_number1, requestOptions,(res)=>{
-            console.log(res);
+                const requestOptions = {
+                    method: "DELETE",
+                    headers: myHeaders,
+                    redirect: "follow",
+                };
+
+                handledFetch("accounts/customer/"+props.phone_number1, requestOptions,(res)=>{
+                    console.log(res);
+                })
+            }
         })
     }
     const editCustomer = (e) => {
@@ -53,6 +65,7 @@ export default function Customer(props) {
 
         handledFetch("accounts/customer/"+props.phone_number1, requestOptions,(res)=>{
             console.log(res);
+            Swal.fire("تغییرات با موفقیت انجام شد", "", "success");
         })
     }
     return (

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getCookie } from "@/app/utility/cookie";
+import {useEffect, useState} from "react";
+import {getCookie} from "@/app/utility/cookie";
 import handledFetch, {serverAddress} from "@/app/utility/handledfetch";
-import BigPic from "@/app/bigPic";
+import BigPic from "@/app/home/bigPic";
+import Swal from "sweetalert2";
 
-export default function Details({ id, setDetails }) {
+
+export default function Details({id, setDetails}) {
     const [editMode, setEditMode] = useState(false);
     const [melks, setMelks] = useState(null); // داده اصلی
     const [form, setForm] = useState(null); // فرم ویرایش
@@ -45,9 +47,9 @@ export default function Details({ id, setDetails }) {
                 Authorization: getCookie("accessToken"),
             });
 
-            const requestOptions = { method: "GET", headers, redirect: "follow" };
+            const requestOptions = {method: "GET", headers, redirect: "follow"};
 
-            handledFetch(`property/management/${id}`, requestOptions, (res) => {
+            await handledFetch(`property/management/${id}`, requestOptions, (res) => {
                 setMelks(res);
                 setForm(res);
                 if (res.attachments?.length) {
@@ -94,12 +96,12 @@ export default function Details({ id, setDetails }) {
 
     // تغییرات فرم
     const handleChange = (field, value) => {
-        setForm((prev) => ({ ...prev, [field]: value }));
+        setForm((prev) => ({...prev, [field]: value}));
     };
 
     // toggle برای boolean ها
     const toggleBoolean = (field) => {
-        setForm((prev) => ({ ...prev, [field]: !prev[field] }));
+        setForm((prev) => ({...prev, [field]: !prev[field]}));
     };
 
     // ارسال تغییرات
@@ -128,6 +130,8 @@ export default function Details({ id, setDetails }) {
 
         handledFetch(`property/management/${id}/`, requestOptions, (res) => {
             console.log(res);
+            setEditMode(false);
+            Swal.fire("تغییرات با موفقیت انجام شد", "", "success");
         });
     };
 
@@ -146,9 +150,9 @@ export default function Details({ id, setDetails }) {
     const fullPrice = melks?.total_price?.toLocaleString("fa-IR") || 0;
 
     const booleanFields = [
-        { key: "has_elevator", label: "آسانسور" },
-        { key: "has_parking", label: "پارکینگ" },
-        { key: "has_storage", label: "انبار" },
+        {key: "has_elevator", label: "آسانسور"},
+        {key: "has_parking", label: "پارکینگ"},
+        {key: "has_storage", label: "انبار"},
     ];
 
     return (
@@ -163,13 +167,13 @@ export default function Details({ id, setDetails }) {
                             disabled={!editMode}
                             onChange={(e) => handleChange("title", e.target.value)}
                             className="w-8/10 text-center rounded-full"
-                            style={{ background: editMode ? "white" : "transparent" }}
+                            style={{background: editMode ? "white" : "transparent"}}
                         />
                     </div>
 
                     {/* boolean fields */}
                     <div className="flex gap-5">
-                        {booleanFields.map(({ key, label }) => (
+                        {booleanFields.map(({key, label}) => (
                             <div
                                 key={key}
                                 onClick={() => editMode && toggleBoolean(key)}
@@ -185,7 +189,8 @@ export default function Details({ id, setDetails }) {
 
                     {/* نوع و متراژ */}
                     <div className="flex gap-5 w-full items-center justify-center">
-                        <div className="w-2/5 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                        <div
+                            className="w-2/5 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
                             <h4 className="py-2">نوع :</h4>
                             {editMode ? (
                                 <select
@@ -210,15 +215,16 @@ export default function Details({ id, setDetails }) {
                                 </div>
                             )}
                         </div>
-                        <div className="w-1/3 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-1 justify-center items-center">
+                        <div
+                            className="w-1/3 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-1 justify-center items-center">
                             <h4>متراژ : </h4>
                             <input
                                 type="number"
-                                value={form?.area??0}
+                                value={form?.area ?? 0}
                                 disabled={!editMode}
                                 onChange={(e) => handleChange("area", e.target.value)}
                                 className="w-10 text-center py-2 rounded-full"
-                                style={{ background: editMode ? "white" : "transparent" }}
+                                style={{background: editMode ? "white" : "transparent"}}
                             />
                             <h4> متر</h4>
                         </div>
@@ -226,62 +232,67 @@ export default function Details({ id, setDetails }) {
 
                     {/* سال ساخت و شماره مالک */}
                     <div className="flex gap-5 w-full items-center justify-center">
-                        <div className="w-2/5 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-1 justify-center items-center">
+                        <div
+                            className="w-2/5 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-1 justify-center items-center">
                             <h4>سال ساخت : </h4>
                             <input
                                 type="number"
-                                value={form?.year??1400}
+                                value={form?.year ?? 1400}
                                 min="1300"
                                 max="1500"
                                 disabled={!editMode}
                                 onChange={(e) => handleChange("year", e.target.value)}
                                 className="w-16 text-center py-2 rounded-full"
-                                style={{ background: editMode ? "white" : "transparent" }}
+                                style={{background: editMode ? "white" : "transparent"}}
                             />
                         </div>
-                        <div className="w-1/3 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-col gap-1 justify-center items-center">
+                        <div
+                            className="w-1/3 py-2 px-4 bg-gray-300 rounded-3xl shadow-2xl flex flex-col gap-1 justify-center items-center">
                             <h4>شماره مالک </h4>
                             <input
                                 type="text"
-                                value={form?.owner??0}
+                                value={form?.owner ?? 0}
                                 disabled={!editMode}
                                 onChange={(e) => handleChange("owner", e.target.value)}
                                 className="w-30 text-center py-2 rounded-full"
-                                style={{ background: editMode ? "white" : "transparent" }}
+                                style={{background: editMode ? "white" : "transparent"}}
                             />
                         </div>
                     </div>
 
                     {/* طبقه، واحد و اتاق */}
                     <div className="flex gap-5 w-full items-center justify-center">
-                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                        <div
+                            className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
                             <h4>طبقه : </h4>
                             <input
-                                value={form?.floor??0}
+                                value={form?.floor ?? 0}
                                 disabled={!editMode}
                                 onChange={(e) => handleChange("floor", e.target.value)}
                                 className="w-10 text-center p-2 rounded-full"
-                                style={{ background: editMode ? "white" : "transparent" }}
+                                style={{background: editMode ? "white" : "transparent"}}
                             />
                         </div>
-                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                        <div
+                            className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
                             <h4>واحد : </h4>
                             <input
-                                value={form?.unit??0}
+                                value={form?.unit ?? 0}
                                 disabled={!editMode}
                                 onChange={(e) => handleChange("unit", e.target.value)}
                                 className="w-10 text-center p-2 rounded-full"
-                                style={{ background: editMode ? "white" : "transparent" }}
+                                style={{background: editMode ? "white" : "transparent"}}
                             />
                         </div>
-                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                        <div
+                            className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
                             <h4>اتاق : </h4>
                             <input
-                                value={form?.rooms??0}
+                                value={form?.rooms ?? 0}
                                 disabled={!editMode}
                                 onChange={(e) => handleChange("rooms", e.target.value)}
                                 className="w-10 text-center p-2 rounded-full"
-                                style={{ background: editMode ? "white" : "transparent" }}
+                                style={{background: editMode ? "white" : "transparent"}}
                             />
                         </div>
                     </div>
@@ -292,7 +303,8 @@ export default function Details({ id, setDetails }) {
                             <h4>قیمت هر متر</h4>
                             <div>{pricePerM} تومان</div>
                         </div>
-                        <div className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
+                        <div
+                            className="py-2 px-5 bg-gray-300 rounded-3xl shadow-2xl flex flex-row gap-3 justify-center items-center">
                             <h4>قیمت کل</h4>
                             {editMode ? (
                                 <input
@@ -301,7 +313,7 @@ export default function Details({ id, setDetails }) {
                                     disabled={!editMode}
                                     onChange={(e) => handleChange("total_price", e.target.value)}
                                     className="w-30 text-center p-2 rounded-full"
-                                    style={{ background: editMode ? "white" : "transparent" }}
+                                    style={{background: editMode ? "white" : "transparent"}}
                                 />
                             ) : (
                                 <div>{fullPrice} تومان</div>
@@ -311,7 +323,7 @@ export default function Details({ id, setDetails }) {
                 </section>
 
                 {/* بخش عکس و آدرس و توضیحات */}
-                <section className="w-2/5 h-full flex flex-col justify-evenly items-center ml-5">
+                <section className="w-2/5 h-full flex flex-col justify-evenly items-center ml-5  mt-5">
                     <div className="w-full flex flex-col items-center gap-4">
 
                         {/* عکس شاخص */}
@@ -329,21 +341,30 @@ export default function Details({ id, setDetails }) {
                         >
                             {!pictures.length && <span>تصویر شاخص</span>}
 
-                            {editMode && (
-                                <input
-                                    type="file"
-                                    multiple
-                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                    onChange={(e) => {
-                                        const files = Array.from(e.target.files);
-                                        setPictures((prev) => [...prev, ...files]);
-                                    }}
-                                />
-                            )}
+
                         </div>
 
                         {/* گالری تصاویر */}
-                        <div className="flex flex-wrap gap-2 w-4/5">
+                        <div className="flex gap-2 w-4/5 flex-nowrap overflow-x-auto py-2">
+                            {editMode && (
+                                <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-md">
+                                    <input
+                                        type="file"
+                                        multiple
+                                        className="absolute inset-0 opacity-0 cursor-pointer"
+                                        onChange={(e) => {
+                                            const files = Array.from(e.target.files);
+                                            setPictures((prev) => [...prev, ...files]);
+                                        }}
+                                    />
+                                    <span className="absolute size-full flex justify-center items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" height="24px"
+                                                 viewBox="0 -960 960 960" width="24px" fill="#000000"><path
+                                                d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                                        </span>
+                                </div>
+
+                            )}
                             {Array.isArray(pictures) &&
                                 pictures.map((img, index) => {
                                     const src = getImageSrc(img);
@@ -352,7 +373,7 @@ export default function Details({ id, setDetails }) {
                                     return (
                                         <div
                                             key={img.id ?? index}
-                                            className="relative w-20 h-20 rounded-xl overflow-hidden shadow-md"
+                                            className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 shadow-md"
                                         >
                                             <img
                                                 src={src}
@@ -362,6 +383,7 @@ export default function Details({ id, setDetails }) {
                                             />
 
                                             {/* دکمه حذف */}
+                                            {editMode && (
                                             <button
                                                 onClick={() =>
                                                     setPictures((prev) =>
@@ -371,7 +393,7 @@ export default function Details({ id, setDetails }) {
                                                 className="absolute top-1 right-1 bg-red-500 text-white text-xs rounded-full px-2"
                                             >
                                                 ×
-                                            </button>
+                                            </button>)}
                                         </div>
                                     );
                                 })}
@@ -390,21 +412,32 @@ export default function Details({ id, setDetails }) {
                 {/* دکمه‌ها */}
                 <button
                     onClick={editMode ? submitEditMode : () => setEditMode(true)}
-                    className="absolute top-2 left-10 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-primary items-center justify-center hover:bg-white hover:text-primary group"
+                    className="cursor-pointer absolute top-2 left-10 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-primary items-center justify-center hover:bg-white hover:text-primary group"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:fill-primary" height="24px" viewBox="0 -960 960 960" width="24px" fill="#ffffff"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
-                    <h4>ویرایش </h4>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:fill-primary" height="24px"
+                         viewBox="0 -960 960 960" width="24px" fill="#ffffff">
+                        <path
+                            d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>
+                    </svg>
+                    {
+                        editMode ? <h4>ثبت</h4> :<h4>ویرایش </h4>
+                    }
+
                 </button>
                 <button
-                    className="absolute top-2 right-4 rounded-full size-10 flex justify-center items-center hover:shadow-none! group"
+                    className="cursor-pointer absolute top-2 right-4 rounded-full size-10 flex justify-center items-center hover:shadow-none! group"
                     onClick={() => setDetails(false)}
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:fill-red-500" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:fill-red-500" height="24px"
+                         viewBox="0 -960 960 960" width="24px" fill="#000000">
+                        <path
+                            d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>
+                    </svg>
                 </button>
                 {editMode && (
                     <button
                         onClick={cancelEditMode}
-                        className="absolute top-2 left-50 w-30 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-red-500 items-center justify-center hover:bg-white hover:text-red-500 group"
+                        className="cursor-pointer absolute top-2 left-40 w-30 flex flex-row-reverse rounded-full py-2 px-6 text-white bg-red-500 items-center justify-center hover:bg-white hover:text-red-500 group"
                     >
                         انصراف
                     </button>

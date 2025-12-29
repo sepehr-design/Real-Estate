@@ -7,9 +7,20 @@ import Loading from "@/app/loading";
 
 export default function EntityLoader(props) {
     const [melks, setMelks] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
+    function makeQuery() {
+        let str = '';
+        if (props.queryData.parking!==undefined)str += `&parking=${Number(props.queryData.parking)}`;
+        if (props.queryData.elevator!==undefined)str += `&elevator=${Number(props.queryData.elevator)}`;
+        if (props.queryData.storage!==undefined)str += `&storage=${Number(props.queryData.storage)}`;
+        if (props.queryData.priceRange!==undefined)str += `&price=${props.queryData.priceRange[0]}-${props.queryData.priceRange[1]}`;
+        return str;
+    }
+
+    const loadData = async () => {
+        setLoading(true);
+
         const myHeaders2 = new Headers();
         myHeaders2.append("Content-Type", "application/json");
         myHeaders2.append("Authorization", getCookie("accessToken"));
@@ -20,15 +31,40 @@ export default function EntityLoader(props) {
             redirect: "follow",
         };
 
-        handledFetch("property/management/?page="+props.page, requestOptions,(res)=>{
-            console.log(res);
-            props.setMaxPage(res.last_page);
-            setMelks(prev => [...res.properties]);
-            // setMelks(...melks,res.image)
-        })
-
-            .finally(() => setLoading(false));
-    }, [props.page]);
+        try {
+            if (props.query === true) {
+                console.log(makeQuery());
+                await handledFetch(
+                    `search/supersearch/?page=${props.page}${makeQuery()}`,
+                    requestOptions,
+                    (res) => {
+                        console.log(res);
+                        props.setMaxPage(res.last_page);
+                        setMelks(res.properties);
+                    }
+                );
+            } else {
+                await handledFetch(
+                    `property/management/?page=${props.page}`,
+                    requestOptions,
+                    (res) => {
+                        props.setMaxPage(res.last_page);
+                        props.setMaxPrice(res.max_price);
+                        props.setMinPrice(res.min_price);
+                        setMelks(res.properties);
+                    }
+                );
+            }
+        } finally {
+            setLoading(false);
+            props.setLoadData(false);
+        }
+    };
+    useEffect(() => {
+        if (props.loadData === true) {
+            loadData();
+        }
+    }, [props.loadData, props.page]);
 
     if (loading)  return <Loading />;
     return (

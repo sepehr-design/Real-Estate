@@ -10,8 +10,10 @@
   },
   "dependencies": {
     "@tailwindcss/language-server": "^0.14.29",
+    "baseline-browser-mapping": "^2.9.11",
     "next": "16.0.3",
     "postcss": "^8.5.6",
+    "rc-slider": "^11.1.9",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-toastify": "^11.0.5",
