@@ -10,6 +10,7 @@ p{
 }
 button:hover {
     box-shadow: 0 0 10px #000 inset;
+    cursor: pointer;
 }
 .login-page {
     background: #00D4FF;

@@ -15,6 +15,8 @@ export default function Home() {
     const minPage = 1;
     const [maxPage,setMaxPage] = useState(1) ;
     const [maxPrice,setMaxPrice] = useState(100) ;
+    const [maxArea,setMaxArea] = useState(100) ;
+    const [minArea,setMinArea] = useState(1) ;
     const [minPrice,setMinPrice] = useState(0) ;
     const [query, setQuery] = useState(false);
     const [queryData, setQueryData] = useState({});
@@ -37,12 +39,12 @@ export default function Home() {
                             <div className="w-screen min-h-screen h-full overflow-x-hidden">
                                 <Sidebar setIsLoggedIn={setIsLoggedIn} />
                                 <div className="w-[calc(100%-60px)] h-full not-sm:mx-auto mt-[25px] sm:mr-[50px] flex flex-col gap-5 justify-center items-center">
-                                    <div className="flex flex-row h-[30vh] bg-white w-full sm:w-9/10 rounded-2xl shadow-2xl">
-                                        <Search setQuery={setQuery} setQueryData={setQueryData} maxPrice={maxPrice} minPrice={minPrice} queryData={queryData} setLoadData={setLoadData}/>
+                                    <div className="flex flex-row min-h-[40vh] bg-white w-full sm:w-9/10 rounded-2xl shadow-2xl overflow-hidden">
+                                        <Search setQuery={setQuery} setQueryData={setQueryData} maxPrice={maxPrice} minPrice={minPrice} queryData={queryData} setLoadData={setLoadData} maxArea={maxArea} minArea={minArea}/>
                                     </div>
                                     <div className="flex flex-row items-center justify-center min-h-[60vh] w-9/10 rounded-2xl h-full mb-5">
                                         <Suspense fallback={<Loading/>}>
-                                            <EntityLoader page={page} setMaxPage={setMaxPage} maxPage={maxPage} query={query} setMaxPrice={setMaxPrice} queryData={queryData} setMinPrice={setMinPrice} loadData={loadData} setLoadData={setLoadData}/>
+                                            <EntityLoader page={page} setMaxPage={setMaxPage} maxPage={maxPage} query={query} setMaxPrice={setMaxPrice} queryData={queryData} setMinPrice={setMinPrice} loadData={loadData} setLoadData={setLoadData} setMaxArea={setMaxArea} setMinArea={setMinArea}/>
                                         </Suspense>
                                     </div>
                                     <div className="flex flex-row gap-1 w-full items-center justify-center mb-5">

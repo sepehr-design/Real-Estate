@@ -6,6 +6,13 @@ import industrial from "@/app/assets/factory_24dp_000000_FILL0_wght400_GRAD0_ops
 import empty from "@/app/assets/remove_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg"
 
 export default function FirstPage(props) {
+    // تبدیل اعداد فارسی به انگلیسی
+    const faToEn = (str) =>
+        str.replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+
+// تبدیل اعداد انگلیسی به فارسی
+    const enToFa = (str) =>
+        str.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
     return (
         <div style={props.secondPage ? {display: "none"} : {display: "flex"}}
              className="size-full flex-col justify-center items-center">
@@ -47,14 +54,25 @@ export default function FirstPage(props) {
                         </div>
                         <div className="w-1/2 flex items-center justify-center gap-2">
                             <label htmlFor="area">متراژ</label>
-                            <input id={"area"}
-                                   onChange={e => props.setInformation({
-                                       ...props.information,
-                                       area: e.target.value
-                                   })}
-                                   className="w-2/5 rounded-full px-2 py-1 focus:border-secondary text-center"
-                                   min={0} type={"number"} placeholder="متراژ خانه"
-                                   required/>
+                            <input
+                                id="area"
+                                type="text"
+                                value={props.information.area ? enToFa(props.information.area) : ""}
+                                onChange={e => {
+                                    // فقط عدد فارسی یا انگلیسی
+                                    const value = e.target.value.replace(/[^۰-۹0-9]/g, "");
+                                    const enValue = faToEn(value);
+
+                                    props.setInformation({
+                                        ...props.information,
+                                        area: enValue
+                                    });
+                                }}
+                                className="w-2/5 rounded-full px-2 py-1 focus:border-secondary text-center"
+                                placeholder="متراژ خانه"
+                                inputMode="numeric"
+                                required
+                            />
                             <label htmlFor="area">متر</label>
                         </div>
                         {/*<select*/}
@@ -70,46 +88,97 @@ export default function FirstPage(props) {
                     <div className="flex justify-evenly gap-2 items-center mt-4">
                         <div className="w-1/2 flex items-center justify-evenly">
                             <label htmlFor="year">سال ساخت : </label>
-                            <input type="text" id="year"
-                                   onChange={e => props.setInformation({
-                                       ...props.information,
-                                       year: e.target.value
-                                   })}
-                                   className="w-3/7 rounded-full px-2 py-1 focus:border-secondary text-center"
-                                   name="year" maxLength="4" min="1300" max="1500" step="1"
-                                   placeholder="سال ساخت" pattern="[0-9]{4}" required/>
+                            <input
+                                type="text"
+                                id="year"
+                                value={props.information.year ? enToFa(props.information.year) : ""}
+                                onChange={e => {
+                                    // فقط عدد فارسی یا انگلیسی را اجازه بده
+                                    const value = e.target.value.replace(/[^۰-۹0-9]/g, "");
+
+                                    const enValue = faToEn(value);
+
+                                    // محدودیت 4 رقمی
+                                    if (enValue.length <= 4) {
+                                        props.setInformation({
+                                            ...props.information,
+                                            year: enValue
+                                        });
+                                    }
+                                }}
+                                className="w-3/7 rounded-full px-2 py-1 focus:border-secondary text-center"
+                                name="year"
+                                maxLength={4}
+                                placeholder="سال ساخت"
+                                inputMode="numeric"
+                                required
+                            />
                         </div>
                         <div className="w-1/2 flex items-center justify-evenly">
                             <label htmlFor="room">تعداد اتاق : </label>
-                            <input id={"room"}
-                                   onChange={e => props.setInformation({
-                                       ...props.information,
-                                       rooms: e.target.value
-                                   })}
-                                   className="w-3/7 rounded-full px-2 py-1 focus:border-secondary text-center"
-                                   min={0} type={"number"} placeholder="تعداد اتاق"
-                                   required/>
+                            <input
+                                id="room"
+                                type="text"
+                                value={props.information.rooms ? enToFa(props.information.rooms) : ""}
+                                onChange={e => {
+                                    // فقط عدد فارسی یا انگلیسی
+                                    const value = e.target.value.replace(/[^۰-۹0-9]/g, "");
+                                    const enValue = faToEn(value);
+
+                                    props.setInformation({
+                                        ...props.information,
+                                        rooms: enValue
+                                    });
+                                }}
+                                className="w-3/7 rounded-full px-2 py-1 focus:border-secondary text-center"
+                                placeholder="تعداد اتاق"
+                                inputMode="numeric"
+                                required
+                            />
                         </div>
                     </div>
 
 
                     <div className="flex justify-evenly gap-2 items-center mt-4">
-                        <label htmlFor="floor">طبقه : </label>
-                        <input id={"floor"}
-                               onChange={e => props.setInformation({
-                                   ...props.information,
-                                   floor: e.target.value
-                               })}
-                               className="w-2/7 rounded-full px-2 py-1 focus:border-secondary text-center"
-                               min={0} type={"number"} placeholder="طبقه" required/>
-                        <label htmlFor="unit">واحد : </label>
-                        <input id={"unit"}
-                               onChange={e => props.setInformation({
-                                   ...props.information,
-                                   unit: e.target.value
-                               })}
-                               className="w-2/7 rounded-full px-2 py-1 focus:border-secondary text-center"
-                               min={0} type={"number"} placeholder="واحد" required/>
+                        <label htmlFor="floor">طبقه :</label>
+                        <input
+                            id="floor"
+                            type="text"
+                            value={props.information.floor ? enToFa(props.information.floor) : ""}
+                            onChange={e => {
+                                const value = e.target.value.replace(/[^۰-۹0-9]/g, "");
+                                const enValue = faToEn(value);
+
+                                props.setInformation({
+                                    ...props.information,
+                                    floor: enValue
+                                });
+                            }}
+                            className="w-2/7 rounded-full px-2 py-1 focus:border-secondary text-center"
+                            placeholder="طبقه"
+                            inputMode="numeric"
+                            required
+                        />
+
+                        <label htmlFor="unit">واحد :</label>
+                        <input
+                            id="unit"
+                            type="text"
+                            value={props.information.unit ? enToFa(props.information.unit) : ""}
+                            onChange={e => {
+                                const value = e.target.value.replace(/[^۰-۹0-9]/g, "");
+                                const enValue = faToEn(value);
+
+                                props.setInformation({
+                                    ...props.information,
+                                    unit: enValue
+                                });
+                            }}
+                            className="w-2/7 rounded-full px-2 py-1 focus:border-secondary text-center"
+                            placeholder="واحد"
+                            inputMode="numeric"
+                            required
+                        />
 
                     </div>
                     {/*<input id={"location"}*/}
@@ -170,13 +239,40 @@ export default function FirstPage(props) {
                     </div>
                     <div className="flex justify-evenly gap-4 w-full flex-col items-center">
                         <label htmlFor="ownerNumber">شماره تماس مالک ساختمان</label>
-                        <input id={"ownerNumber"}
-                               onChange={e => props.setInformation({
-                                   ...props.information,
-                                   owner: e.target.value
-                               })}
-                               className="w-3/5 rounded-full px-2 py-1 focus:border-secondary text-center"
-                               type={"number"} placeholder="شماره تماس مالک" required/>
+                        <input
+                            id="ownerNumber"
+                            type="text"
+                            value={props.information.owner ? enToFa(props.information.owner) : ""}
+                            onChange={e => {
+                                // فقط عدد فارسی یا انگلیسی
+                                const value = e.target.value.replace(/[^۰-۹0-9]/g, "");
+                                const enValue = faToEn(value);
+
+                                // اجازه خالی بودن برای تایپ
+                                if (enValue === "") {
+                                    props.setInformation({
+                                        ...props.information,
+                                        owner: ""
+                                    });
+                                    return;
+                                }
+
+                                // حداکثر 11 رقم (شماره موبایل)
+                                if (enValue.length > 11) return;
+
+                                // ولیدیشن نرم (هنگام تایپ)
+                                if (!/^0\d*$/.test(enValue)) return;
+
+                                props.setInformation({
+                                    ...props.information,
+                                    owner: enValue
+                                });
+                            }}
+                            className="w-3/5 rounded-full px-2 py-1 focus:border-secondary text-center"
+                            placeholder="شماره تماس مالک"
+                            inputMode="numeric"
+                            required
+                        />
                     </div>
 
 

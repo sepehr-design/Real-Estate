@@ -137,7 +137,7 @@ export default function CreateMelk() {
                                 className="w-[calc(100%-5px)] sm:w-[calc(100%-50px)] h-full not-sm:mt-5 sm:mr-[50px] flex flex-col gap-5 justify-center items-center">
                                 <form
                                     onSubmit={submit}
-                                    className="w-9/10 h-9/10 rounded-4xl bg-white shadow-2xl flex flex-col sm:flex-row justify-center items-start flex-wrap">
+                                    className="w-9/10 h-9/10 rounded-4xl bg-[#f5f5f5] shadow-2xl flex flex-col sm:flex-row justify-center items-start flex-wrap">
                                     <FirstPage secondPage={secondPage} setSecondPage={setSecondPage} setInformation={setInformation} information={information} />
                                     <SecondPage secondPage={secondPage} setSecondPage={setSecondPage} setInformation={setInformation} information={information} setContact={setContact} contact={contact} bgImage={bgImage} setBgImage={setBgImage} pictures={pictures} handleFileChange={handleFileChange} removePicture={removePicture}/>
                                 </form>

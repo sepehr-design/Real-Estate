@@ -54,7 +54,6 @@ export default function Melk(props) {
 
         }).then((result) => {
             if (result.isDenied) {
-                setDeleted(true);
                 const myHeaders = new Headers();
                 myHeaders.append("Content-Type", "application/json");
                 myHeaders.append("Authorization", getCookie("accessToken"));
@@ -66,15 +65,28 @@ export default function Melk(props) {
                 };
 
                 handledFetch("property/management/" + props.id, requestOptions, (res) => {
-                    console.log(res);
-                })
+
+                }).then(
+                    (res) => {
+                        Swal.fire({
+                            title: "ملک با موفقیت حذف شد",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                            confirmButtonText: "تایید"
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                setDeleted(true);
+                            }
+                        });
+                    }
+                )
             }
         });
 
     }
     return (
         <div style={deleted?{display:"none"}:{display:"flex"}}
-            className="min-w-[200px] py-2 flex flex-col  justify-start bg-white rounded-2xl shadow-2xl overflow-hidden w-[24%]">
+            className="min-w-[200px] max-w-[400px] py-2 flex flex-col  justify-start bg-white rounded-2xl shadow-2xl overflow-hidden">
             {
 
                 details ? <Details id={props.id} setDetails={setDetails}/> : null
@@ -92,7 +104,7 @@ export default function Melk(props) {
                                     width: `${(((index + 1) / 6) * 100)+10}%`,
                                     zIndex: 10 - index
                                 }}
-                                     className={"h-full hover:scale-x-115 rounded-tl-[60px] absolute top-0 shadow-xl cursor-pointer " + (selectedImg === index ? "bg-primary " : "bg-gray-300 border-l border-white ")}
+                                     className={"h-full hover:scale-x-115 rounded-tl-[60px] absolute top-0 shadow-xl cursor-pointer " + (selectedImg === index ? "bg-primary " : "bg-gray-300 border-l border-white hover:bg-secondary")}
                                      key={index}></div>
                             )
                         })
@@ -105,7 +117,7 @@ export default function Melk(props) {
                 </div>
             </div>
             <div style={{backgroundImage: `url(${images()[selectedImg]})`}}
-                 className={"relative overflow-hidden flex flex-row justify-between h-[150px] w-full bg-cover bg-center bg-no-repeat rounded-br-3xl rounded-tl-3xl z-20"}>
+                 className={"relative overflow-hidden flex flex-row justify-between h-[150px] w-full bg-cover bg-center bg-no-repeat rounded-tl-3xl z-20"}>
 
 
                 <div

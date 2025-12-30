@@ -141,7 +141,6 @@ export default function LoginForm() {
             })
             .then((res => {
                 if (success){
-                    console.log(res);
                     setCookie(res)
                     setIsLoggedIn(true)
                     return router.push("/home")
