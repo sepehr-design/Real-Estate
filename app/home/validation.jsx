@@ -5,7 +5,7 @@ export default function Validation({setIsLoggedIn}, {setLoading}) {
     const refreshToken = getCookie("refreshToken");
 
     if (!accessToken || !refreshToken || accessToken === "" || refreshToken === "") {
-        setIsLoggedIn(false);//false
+        setIsLoggedIn(true);//false
         setLoading(false);
     } else {
         setIsLoggedIn(true);
